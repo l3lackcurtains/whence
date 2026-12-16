@@ -8,7 +8,7 @@ export interface ArticleInput {
 }
 
 const field =
-  'mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-900';
+  'mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent';
 
 export function ArticleForm(props: { busy: boolean; onSubmit: (input: ArticleInput) => void }) {
   const [htmlFile, setHtmlFile] = createSignal<File | null>(null);
@@ -30,14 +30,14 @@ export function ArticleForm(props: { busy: boolean; onSubmit: (input: ArticleInp
 
   return (
     <form
-      class="space-y-4 rounded-xl border border-stone-300 bg-white p-5 dark:border-stone-700 dark:bg-stone-900"
+      class="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5"
       onSubmit={(e) => void submit(e)}
     >
-      <p class="text-stone-600 dark:text-stone-400">
+      <p class="text-zinc-500 text-sm">
         Check that an article's text is what a signer signed. Choose the page's HTML (a saved page, or
-        its source) and its detached <code>.c2pa</code> manifest.
+        its source) and its detached <code class="text-zinc-400 font-mono">.c2pa</code> manifest.
       </p>
-      <label class="block text-sm font-medium">
+      <label class="block text-sm font-medium text-zinc-300">
         Page HTML
         <input
           type="file"
@@ -46,7 +46,7 @@ export function ArticleForm(props: { busy: boolean; onSubmit: (input: ArticleInp
           onChange={(e) => setHtmlFile(e.currentTarget.files?.[0] ?? null)}
         />
       </label>
-      <label class="block text-sm font-medium">
+      <label class="block text-sm font-medium text-zinc-300">
         Manifest (.c2pa)
         <input
           type="file"
@@ -55,8 +55,8 @@ export function ArticleForm(props: { busy: boolean; onSubmit: (input: ArticleInp
           onChange={(e) => setManifestFile(e.currentTarget.files?.[0] ?? null)}
         />
       </label>
-      <label class="block text-sm font-medium">
-        Page URL <span class="font-normal text-stone-600 dark:text-stone-400">(optional)</span>
+      <label class="block text-sm font-medium text-zinc-300">
+        Page URL <span class="font-normal text-zinc-500">(optional)</span>
         <input
           type="url"
           placeholder="https://example.org/article"
@@ -68,7 +68,7 @@ export function ArticleForm(props: { busy: boolean; onSubmit: (input: ArticleInp
       <button
         type="submit"
         disabled={props.busy || !htmlFile() || !manifestFile()}
-        class="cursor-pointer rounded-lg border border-stone-300 bg-white px-4 py-2 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-stone-700 dark:bg-stone-900 dark:hover:bg-stone-800"
+        class="cursor-pointer rounded-lg bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
       >
         {props.busy ? 'Verifying…' : 'Verify article'}
       </button>

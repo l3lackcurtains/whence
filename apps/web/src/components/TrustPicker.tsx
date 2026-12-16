@@ -29,9 +29,9 @@ export function TrustPicker(props: { onChange: (policy: string | null) => void }
   }
 
   return (
-    <details class="mb-4 rounded-lg border border-stone-300 px-4 py-2 text-sm dark:border-stone-700">
-      <summary class="cursor-pointer font-medium">Trust list</summary>
-      <label class="mt-2 flex items-center gap-2">
+    <details class="mb-4 rounded-lg border border-zinc-800 dark:border-zinc-800 px-4 py-2 text-sm">
+      <summary class="cursor-pointer font-medium text-zinc-300">Trust list</summary>
+      <label class="mt-2 flex items-center gap-2 text-zinc-300">
         <input
           type="checkbox"
           checked={official()}
@@ -42,7 +42,7 @@ export function TrustPicker(props: { onChange: (policy: string | null) => void }
         Official C2PA trust lists (snapshot bundled with this build)
       </label>
       <Show when={official()}>
-        <p class="mt-1 ml-6 text-xs text-stone-500 dark:text-stone-500">
+        <p class="mt-1 ml-6 text-xs text-zinc-500">
           Snapshot:{' '}
           {new Date(TRUST_SOURCE.committed).toLocaleDateString('en-GB', {
             day: 'numeric',
@@ -54,27 +54,27 @@ export function TrustPicker(props: { onChange: (policy: string | null) => void }
             href={`https://github.com/c2pa-org/conformance-public/commit/${TRUST_SOURCE.commit}`}
             target="_blank"
             rel="noopener noreferrer"
-            class="underline"
+            class="underline text-zinc-400 hover:text-zinc-200"
           >
             {TRUST_SOURCE.commit.slice(0, 7)}
           </a>
         </p>
       </Show>
-      <p class="mt-2 text-stone-600 dark:text-stone-400">
+      <p class="mt-2 text-zinc-400">
         Add your own PEM file of certificate authorities to also trust. It stays on this device.
       </p>
       <input
         type="file"
         accept=".pem,.crt,.cer,text/plain"
         aria-label="Trust list PEM file"
-        class="mt-2 block w-full text-sm"
+        class="mt-2 block w-full text-sm text-zinc-400"
         onChange={(e) => void choose(e.currentTarget.files?.[0])}
       />
       <Show when={custom()}>
-        <p class="mt-2">Also trusting {custom()!.label}.</p>
+        <p class="mt-2 text-zinc-400">Also trusting {custom()!.label}.</p>
       </Show>
       <Show when={error()}>
-        <p class="mt-2 text-red-700 dark:text-red-400" role="alert">
+        <p class="mt-2 text-rose-400" role="alert">
           {error()}
         </p>
       </Show>

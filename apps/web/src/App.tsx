@@ -79,11 +79,10 @@ export function App() {
         setError(null);
       }}
       class={[
-        'cursor-pointer rounded-lg px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
+        'cursor-pointer rounded-lg px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors',
         {
-          'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900': mode() === value,
-          'text-stone-600 hover:bg-stone-200 dark:text-stone-400 dark:hover:bg-stone-800':
-            mode() !== value,
+          'bg-zinc-700 text-white': mode() === value,
+          'text-zinc-500 hover:text-zinc-300': mode() !== value,
         },
       ]}
     >
@@ -92,19 +91,18 @@ export function App() {
   );
 
   return (
-    <div class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
-      <main class="mx-auto max-w-2xl px-4 pt-8 pb-16">
-        <header class="mb-6">
-          <h1 class="text-2xl font-semibold tracking-tight">whence</h1>
-          <p class="mt-1 text-stone-600 dark:text-stone-400">
-            Check where content came from before you trust it. Everything is verified in your
-            browser and nothing is uploaded.
+    <div class="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+      <main class="mx-auto max-w-xl px-4 pt-16 pb-20">
+        <header class="mb-10 text-center">
+          <h1 class="text-4xl font-bold tracking-tight">whence</h1>
+          <p class="mt-2 text-zinc-500 text-sm">
+            Check where content came from before you trust it. Everything runs in your browser — nothing is uploaded.
           </p>
         </header>
 
         <TrustPicker onChange={setTrust} />
 
-        <div role="tablist" class="mb-4 flex gap-2">
+        <div role="tablist" class="mb-4 flex gap-1 bg-zinc-900 dark:bg-zinc-900 rounded-xl p-1">
           {tab('file', 'File')}
           {tab('article', 'Web article')}
         </div>
@@ -117,7 +115,7 @@ export function App() {
         </Show>
 
         <Show when={error()}>
-          <p class="mt-4 text-red-700 dark:text-red-400" role="alert">
+          <p class="mt-4 text-rose-400" role="alert">
             Could not verify: {error()}
           </p>
         </Show>
