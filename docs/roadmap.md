@@ -81,12 +81,11 @@ Open items, grouped by milestone. Remove a line when it is done.
 - Zip and publish to Chrome Web Store / Firefox Add-ons.
 
 ### M5 leftovers
-- Build and run the container image (`docker build -f apps/web/Dockerfile -t whence-web .`); the
-  Dockerfile and nginx config have never been run.
+
+None.
 
 ### M4 leftovers
 - Revocation (OCSP) is not checked.
-- Show the trust-list snapshot date and commit in the web app.
 - Confirm a signer from the official list comes back `verified-trusted` using a real
   production-signed file; current fixtures use the c2pa-rs test certificate.
 - First run of the weekly `trust-lists` workflow on GitHub.
@@ -99,7 +98,6 @@ Open items, grouped by milestone. Remove a line when it is done.
 
 ### Cross-cutting
 - Trim the WASM bundle (about 11 MB uncompressed, ~2.6 MB gzipped).
-- Generate the TypeScript report types from Rust instead of keeping them by hand.
 - c2pa-rs hashes raw bytes where the spec wants NFC-normalised text, so re-normalised signed text
   fails closed; revisit when c2pa-rs changes.
 - Real drag-and-drop and the file picker button have not been exercised in a browser.
