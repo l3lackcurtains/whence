@@ -1,0 +1,36 @@
+{
+  "name": "whence-web",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "oxlint src"
+  },
+  "dependencies": {
+    "@solidjs/web": "^2.0.5",
+    "dexie": "^4.0.0",
+    "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "vite-plugin-pwa": "^0.21.0",
+    "workbox-window": "^7.0.0",
+    "@solidjs/diagnostics": "^2.0.0",
+    "@solidjs/testing-library": "^1.0.0-rc.2",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^7.0.0",
+    "@types/node": "^26.6.11",
+    "eslint-plugin-solid": "~0.20.0",
+    "jsdom": "^31.0.0",
+    "oxlint": "~1.92.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.2"
+  }
+}

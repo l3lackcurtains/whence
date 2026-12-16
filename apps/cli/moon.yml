@@ -1,0 +1,19 @@
+language: 'rust'
+layer: 'application'
+
+fileGroups:
+  rust:
+    - '/Cargo.toml'
+    - '/Cargo.lock'
+    - '/apps/cli/**/*'
+
+tasks:
+  lint:
+    command: 'cargo clippy -p whence-cli --all-targets -- -D warnings'
+    inputs: ['@group(rust)']
+  test:
+    command: 'cargo test -p whence-cli'
+    inputs: ['@group(rust)']
+  build:
+    command: 'cargo build -p whence-cli --release'
+    inputs: ['@group(rust)']

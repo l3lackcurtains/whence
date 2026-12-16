@@ -1,0 +1,27 @@
+# Needs wasm-bindgen-cli matching the version pinned in Cargo.toml.
+language: 'rust'
+dependsOn: ['core']
+
+fileGroups:
+  rust:
+    - '/Cargo.toml'
+    - '/Cargo.lock'
+    - '/packages/core/**/*'
+    - '/packages/wasm/**/*'
+
+tasks:
+  lint:
+    command: 'cargo clippy -p whence-wasm --target wasm32-unknown-unknown -- -D warnings'
+    inputs: ['@group(rust)']
+  compile:
+    command: 'cargo build -p whence-wasm --target wasm32-unknown-unknown --release'
+    inputs: ['@group(rust)']
+  build:
+    command: >-
+      wasm-bindgen --target web --out-dir apps/web/src/pkg
+      target/wasm32-unknown-unknown/release/whence_wasm.wasm
+    deps: ['compile']
+    inputs: ['@group(rust)']
+    outputs: ['/apps/web/src/pkg']
+    options:
+      runFromWorkspaceRoot: true

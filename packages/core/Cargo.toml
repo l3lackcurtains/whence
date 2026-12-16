@@ -1,0 +1,23 @@
+[package]
+name = "whence-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+c2pa.workspace = true
+scraper = { version = "0.29", default-features = false }
+ego-tree = "0.11"
+thiserror.workspace = true
+unicode-normalization = "0.1"
+ts-rs = { version = "10", features = ["serde_json", "serde-compat"], optional = true }
+
+[features]
+ts = ["ts-rs"]
+
+[dev-dependencies]
+proptest.workspace = true
+sha2 = "0.10"

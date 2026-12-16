@@ -1,0 +1,19 @@
+[package]
+name = "whence-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "whn"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+whence-core.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -1,0 +1,13 @@
+target/
+node_modules/
+dist/
+pkg/
+/spike/
+.env
+.env.*
+*.log
+apps/web/src/pkg/
+.moon/cache/
+.moon/docker/
+.claude/plans/
+.claude/worktrees/

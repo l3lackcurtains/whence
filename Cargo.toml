@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["apps/cli", "packages/*"]
+exclude = ["spike"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/l3lackcurtains/whence"
+
+[workspace.dependencies]
+anyhow = "1"
+c2pa = { version = "0.92", default-features = false, features = ["rust_native_crypto", "unstable_plain_text", "unstable_structured_text"] }
+clap = { version = "4", features = ["derive", "env"] }
+proptest = "1"
+serde = { version = "1", features = ["derive"] }
+# Exact decimals: reports are compared with what was read back.
+thiserror = "2"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+whence-core = { path = "packages/core" }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"

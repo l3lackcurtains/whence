@@ -1,0 +1,19 @@
+language: 'typescript'
+layer: 'application'
+dependsOn: ['wasm']
+
+tasks:
+  build:
+    command: 'pnpm exec wxt build'
+    inputs:
+      - 'src/**/*'
+      - 'wxt.config.ts'
+      - 'package.json'
+      - 'tsconfig.json'
+      - '/packages/**/*.rs'
+    outputs: ['.output']
+  typecheck:
+    script: 'pnpm exec wxt prepare && pnpm exec tsc --noEmit'
+    inputs:
+      - 'src/**/*'
+      - 'wxt.config.ts'

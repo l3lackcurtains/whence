@@ -1,0 +1,36 @@
+language: 'typescript'
+layer: 'application'
+dependsOn: ['wasm']
+
+fileGroups:
+  app:
+    - 'src/**/*'
+    - 'index.html'
+    - 'package.json'
+    - 'tsconfig.json'
+    - 'vite.config.ts'
+    - 'vitest-setup.ts'
+    - 'oxlint.config.ts'
+  # The wasm bindings are generated and git-ignored, so track what they come from.
+  rust: ['/Cargo.toml', '/Cargo.lock', '/packages/**/*.rs', '/packages/**/Cargo.toml']
+
+tasks:
+  dev:
+    command: 'pnpm exec vite'
+    deps: ['wasm:build']
+    preset: 'server'
+  lint:
+    command: 'pnpm exec oxlint src'
+    inputs: ['@group(app)']
+  typecheck:
+    command: 'pnpm exec tsc --noEmit'
+    deps: ['wasm:build']
+    inputs: ['@group(app)', '@group(rust)']
+  test:
+    command: 'pnpm exec vitest run'
+    inputs: ['@group(app)', '@group(rust)']
+  build:
+    command: 'pnpm exec vite build'
+    deps: ['typecheck']
+    inputs: ['@group(app)', '@group(rust)']
+    outputs: ['dist']
