@@ -16,6 +16,8 @@ export interface ItemResult {
   kind: 'image' | 'article';
   state: TrustState;
   error?: string;
+  signer?: string | null;
+  editCount?: number;
 }
 
 export interface PageVerdict {

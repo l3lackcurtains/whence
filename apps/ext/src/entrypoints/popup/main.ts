@@ -44,7 +44,11 @@ function render(verdict: PageVerdict | null) {
     for (const item of verdict.items.slice(0, 20)) {
       const dot = STATE_COLORS[item.state];
       const name = new URL(item.url).pathname.split('/').pop() || item.url;
-      html += `<div class="item"><span class="item-state" style="background:${dot}"></span>${escHtml(name)}</div>`;
+      const meta: string[] = [];
+      if (item.signer) meta.push(escHtml(item.signer));
+      if (item.editCount && item.editCount > 0) meta.push(`${item.editCount} edit(s)`);
+      const metaHtml = meta.length > 0 ? ` <span class="item-meta">· ${meta.join(' · ')}</span>` : '';
+      html += `<div class="item"><span class="item-state" style="background:${dot}"></span>${escHtml(name)}${metaHtml}</div>`;
     }
     if (verdict.items.length > 20) {
       html += `<p class="empty">${verdict.items.length - 20} more…</p>`;

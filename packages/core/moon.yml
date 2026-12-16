@@ -10,3 +10,7 @@ tasks:
   test:
     command: 'cargo test -p whence-core'
     inputs: ['@group(rust)']
+  fuzz:
+    script: 'cargo fuzz run fuzz_verify -- -max_total_time=60'
+    options:
+      runInCI: false

@@ -11,3 +11,5 @@ apps/web/src/pkg/
 .moon/docker/
 .claude/plans/
 .claude/worktrees/
+packages/core/fuzz/corpus/
+packages/core/fuzz/artifacts/

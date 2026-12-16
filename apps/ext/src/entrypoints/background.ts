@@ -49,14 +49,16 @@ async function verifyItem(item: PageItem): Promise<ItemResult> {
       ]);
       const json = verify_article(html, new Uint8Array(manifestBytes), item.url ?? undefined, undefined);
       const report = JSON.parse(json);
-      return { url: item.url, kind: item.kind, state: report.state };
+      const signer = report.signer ? (report.signer.display_name ?? report.signer.org ?? null) : null;
+      return { url: item.url, kind: item.kind, state: report.state, signer, editCount: (report.edit_chain ?? []).length };
     } else {
       const res = await fetch(item.url);
       const bytes = await res.arrayBuffer();
       const contentType = res.headers.get('content-type') ?? 'image/jpeg';
       const json = verify(new Uint8Array(bytes), contentType, undefined);
       const report = JSON.parse(json);
-      return { url: item.url, kind: item.kind, state: report.state };
+      const signer = report.signer ? (report.signer.display_name ?? report.signer.org ?? null) : null;
+      return { url: item.url, kind: item.kind, state: report.state, signer, editCount: (report.edit_chain ?? []).length };
     }
   } catch (err) {
     return { url: item.url, kind: item.kind, state: 'unsigned', error: String(err) };

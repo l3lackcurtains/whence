@@ -25,3 +25,13 @@ tasks:
     outputs: ['/apps/web/src/pkg']
     options:
       runFromWorkspaceRoot: true
+  opt:
+    command: >-
+      node_modules/.bin/wasm-opt -Oz
+      apps/web/src/pkg/whence_wasm_bg.wasm
+      -o apps/web/src/pkg/whence_wasm_bg.wasm
+    deps: ['build']
+    inputs: ['/apps/web/src/pkg/whence_wasm_bg.wasm']
+    outputs: ['/apps/web/src/pkg/whence_wasm_bg.wasm']
+    options:
+      runFromWorkspaceRoot: true
