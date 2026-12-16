@@ -93,11 +93,9 @@ None.
 ### M3b leftovers
 - Edit chain for articles through ingredients; a manifest records only its own creation.
 - Site-bound signing certificates.
-- Fuzzing the canonicalizer with `cargo-fuzz` (property tests exist).
 - Confirm the provisional defaults: coverage warning threshold (50%) and URL matching rules.
 
 ### Cross-cutting
-- Trim the WASM bundle (about 11 MB uncompressed, ~2.6 MB gzipped).
 - c2pa-rs hashes raw bytes where the spec wants NFC-normalised text, so re-normalised signed text
   fails closed; revisit when c2pa-rs changes.
 - Real drag-and-drop and the file picker button have not been exercised in a browser.
