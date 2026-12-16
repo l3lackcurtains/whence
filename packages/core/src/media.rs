@@ -73,6 +73,15 @@ pub(crate) fn report_from_reader(reader: &Reader, kind: Kind) -> VerificationRep
         }
     }
 
+    // Certificate revocation (OCSP) is not checked — requires async HTTP that is
+    // unavailable in WASM without JS interop. Surface this as an informational note
+    // so users know the guarantee is weaker than a full PKI validation.
+    issues.push(Issue {
+        code: "whence.cert.revocation_unchecked".to_owned(),
+        severity: Severity::Info,
+        message: "OCSP revocation was not checked; the signing certificate may have been revoked after issuance".to_owned(),
+    });
+
     // A mismatch code means the bytes or the signed claim changed after signing.
     let mismatch = issues
         .iter()

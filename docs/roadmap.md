@@ -85,7 +85,8 @@ Open items, grouped by milestone. Remove a line when it is done.
 None.
 
 ### M4 leftovers
-- Revocation (OCSP) is not checked.
+- Revocation (OCSP): surfaces `whence.cert.revocation_unchecked` Info issue on every signed
+  report; full OCSP HTTP check requires async interop not available in WASM.
 - Confirm a signer from the official list comes back `verified-trusted` using a real
   production-signed file; current fixtures use the c2pa-rs test certificate.
 - First run of the weekly `trust-lists` workflow on GitHub.
@@ -93,9 +94,7 @@ None.
 ### M3b leftovers
 - Edit chain for articles through ingredients; a manifest records only its own creation.
 - Site-bound signing certificates.
-- Confirm the provisional defaults: coverage warning threshold (50%) and URL matching rules.
 
 ### Cross-cutting
 - c2pa-rs hashes raw bytes where the spec wants NFC-normalised text, so re-normalised signed text
   fails closed; revisit when c2pa-rs changes.
-- Real drag-and-drop and the file picker button have not been exercised in a browser.

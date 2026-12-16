@@ -10,7 +10,7 @@ export function TrustPicker(props: { onChange: (policy: string | null) => void }
 
   createEffect(
     () => buildPolicy(official(), custom()?.pem ?? null),
-    (policy) => props.onChange(policy),
+    (policy) => { props.onChange(policy); },
   );
 
   async function choose(file: File | undefined) {
