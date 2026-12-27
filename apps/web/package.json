@@ -22,7 +22,7 @@
     "@solidjs/testing-library": "^1.0.0-rc.2",
     "@solidjs/vite-plugin": "^3.0.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/jest-dom": "^8.0.0",
     "@types/node": "^26.6.11",
     "eslint-plugin-solid": "~0.20.0",
     "fake-indexeddb": "^6.2.9",
