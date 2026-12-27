@@ -2,6 +2,17 @@
   "name": "whence",
   "private": true,
   "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "dev": "moon run web:dev",
+    "build": "moon run web:build",
+    "test": "moon run :test",
+    "lint": "moon run :lint",
+    "typecheck": "moon run web:typecheck ext:typecheck",
+    "wasm": "moon run wasm:build",
+    "wasm:opt": "moon run wasm:opt",
+    "ext": "moon run ext:build",
+    "docker": "docker build -f apps/web/Dockerfile.local -t whence-web ."
+  },
   "devDependencies": {
     "@moonrepo/cli": "^2.6.8",
     "binaryen": "^119.0.0"
