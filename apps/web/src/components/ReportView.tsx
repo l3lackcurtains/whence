@@ -207,7 +207,9 @@ export function ReportView(props: { name: string; report: VerificationReport; sh
             Raw manifest data
           </summary>
           <pre class="mt-2 max-h-88 overflow-auto rounded-lg bg-zinc-950 p-3 text-xs text-zinc-400 border border-zinc-800">
-            {JSON.stringify(props.report.raw ?? null, null, 2)}
+            {props.report.raw != null
+              ? JSON.stringify(props.report.raw, null, 2)
+              : 'No manifest data — this file has no attached C2PA manifest.'}
           </pre>
         </details>
       </div>

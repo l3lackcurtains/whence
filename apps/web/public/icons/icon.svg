@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="96" fill="#1c1917"/>
-  <text x="256" y="340" font-family="system-ui, sans-serif" font-size="300" font-weight="700" text-anchor="middle" fill="#f5f5f4">W</text>
+  <rect width="512" height="512" rx="96" fill="#09090b"/>
+  <g transform="translate(68.48,26.2) scale(4.69)" fill="none" stroke="#fafafa" stroke-width="9"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 20 L27 78 L40 42 L53 78 L72 20"/>
+  </g>
 </svg>

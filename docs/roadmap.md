@@ -10,6 +10,7 @@
 | 4 | Trust | C2PA trust list and TSA list loaded, cached and pinned; trusted vs untrusted shown | Done: policy input, official C2PA signer and TSA lists bundled as a pinned snapshot (`packages/core/trust/`, refreshed weekly by a reviewed PR), `--trust-official`, web toggle. |
 | 5 | Reports | JSON export and a static permalink; deployed | Done: shareable links with HMAC-SHA256 integrity (signed/legacy-unsigned), PWA with offline WASM caching, local report history (Dexie). Container image written but not built. |
 | 6 | Extension | Badge, page-level verdict, unsigned and tampered warnings | Done: WXT MV3 extension (`apps/ext/`); content script scans images and `<link type="application/c2pa">` tags; background service worker verifies via WASM and updates badge; popup shows per-item verdict. |
+| 7 | MCP server | Agent can call a tool and get a trust-state report, not just CLI JSON | Done: `apps/mcp`, three tools (`verify_file`, `verify_article`, `sign_article`) shelling out to `whn`. |
 
 ## Done so far
 
@@ -69,6 +70,16 @@
 - Popup: dark-themed verdict panel; shows overall state badge and a per-item list (up to 20).
 - WASM binary (11 MB) emitted as a named Rollup asset at the extension root; JS glue bundled via
   Vite alias `/wasm` → `apps/web/src/pkg`.
+
+### M7 MCP server
+- `apps/mcp`: an [MCP](https://modelcontextprotocol.io) stdio server (`@modelcontextprotocol/server`
+  v2) wrapping `whn` rather than re-implementing verification for a fourth time.
+- `verify_file` (`whn verify`) and `verify_article` (`whn verify-article`) return the parsed
+  report (minus the bulky `raw` field) as `structuredContent`, plus a one-line text summary;
+  `sign_article` (`whn sign-article`) for producing test fixtures.
+- Binary resolution: `WHENCE_CLI_BIN` override, else `target/{release,debug}/whn` under the repo
+  root; a real exit-10/11/12 verdict and a real exit-1 failure are told apart by whether `whn`
+  printed a JSON report, not by exit code alone.
 
 ## Remaining work
 

@@ -1,0 +1,24 @@
+language: 'typescript'
+layer: 'application'
+
+fileGroups:
+  app:
+    - 'src/**/*'
+    - 'package.json'
+    - 'tsconfig.json'
+  rust: ['/Cargo.toml', '/Cargo.lock', '/apps/cli/**/*', '/packages/core/**/*']
+
+tasks:
+  lint:
+    command: 'pnpm exec oxlint src'
+    inputs: ['@group(app)']
+  typecheck:
+    command: 'pnpm exec tsc --noEmit'
+    inputs: ['@group(app)']
+  test:
+    command: 'pnpm exec vitest run'
+    inputs: ['@group(app)']
+  build:
+    command: 'pnpm exec tsc'
+    inputs: ['@group(app)']
+    outputs: ['dist']

@@ -1,30 +1,40 @@
 <div align="center">
 
-# whence
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/logo-light.svg">
+  <img alt="whence" src=".github/assets/logo-light.svg" width="340">
+</picture>
 
 **Check where content came from before you trust it.**
 
 [![CI](https://github.com/l3lackcurtains/whence/actions/workflows/ci.yml/badge.svg)](https://github.com/l3lackcurtains/whence/actions/workflows/ci.yml)
 [![Licence](https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-blue)](#licence)
+[![Rust](https://img.shields.io/badge/rust-stable-orange)](https://www.rust-lang.org)
+[![C2PA](https://img.shields.io/badge/C2PA-compatible-2563eb)](https://c2pa.org)
 
-[Documentation](docs/architecture.md) · [Report Bug](https://github.com/l3lackcurtains/whence/issues) · [Request Feature](https://github.com/l3lackcurtains/whence/issues)
+[Try it](#run) · [Usage guide](docs/usage.md) · [FAQ](docs/faq.md) · [Architecture](docs/architecture.md) · [Report bug](https://github.com/l3lackcurtains/whence/issues) · [Request feature](https://github.com/l3lackcurtains/whence/issues)
 
 </div>
 
 ---
 
-whence verifies signed provenance on images, text and web articles: who signed it, with which
-key, when, what edits happened since, and whether anything was changed after signing. It says
-how far to trust the result, and it never claims content is true or fake.
+whence verifies signed provenance on images, video, audio, PDFs, text and web articles: who
+signed it, with which key, when, what edits happened since, and whether anything was changed
+after signing. It reports how far to trust the result — it never claims content is true or fake.
+
+One Rust verification core, fuzz-tested, compiled once and reused everywhere: a CLI, a
+WebAssembly-powered web app that verifies entirely client-side, a browser extension that scores
+the page you're already on, and an [MCP server](apps/mcp) so an agent can check provenance before
+it trusts or cites something.
 
 Rust · [C2PA](https://c2pa.org) (via [c2pa-rs](https://github.com/contentauth/c2pa-rs)) ·
 WebAssembly · [Solid](https://www.solidjs.com) 2 · [Tailwind CSS](https://tailwindcss.com) 4
 
-> Early development. The CLI and a web app verify C2PA media (images, video, audio, PDF) and show
-> a report; C2PA text (plain and structured) and signed web articles work too. The official C2PA trust lists
-> are bundled, so recognised signers show as `verified-trusted`. The
-> extension are not built yet. See
-> the [roadmap](#roadmap).
+> **Status:** media, text, and web-article verification all work end to end — CLI, web app and
+> browser extension. The official C2PA trust lists are bundled, so recognised signers show as
+> `verified-trusted`. A handful of items need external resources (store listings, a
+> production-signed test fixture, upstream fixes) — see the [roadmap](#roadmap).
 
 ## Why
 
@@ -40,16 +50,18 @@ nothing. whence is built around the cases in between:
 - **One verifier everywhere.** The same Rust core runs in the CLI, in the browser (WASM) and in
   an extension.
 
-## Planned features
+## Features
 
 | | |
 |---|---|
-| **Media** | Standard C2PA manifests on images and video, validated by c2pa-rs. |
-| **Text** | C2PA 2.4 text manifests: invisible variation selectors for plain text, comment blocks for Markdown and source files. Done. |
-| **Web articles** | A detached C2PA manifest signed over the text of one page element, checked against the page and its URL, with a report of how much of the page it covers. Done; edit chains and the extension are not. |
+| **Media** | Standard C2PA manifests on images, video, audio and PDF, validated by c2pa-rs. |
+| **Text** | C2PA 2.4 text manifests: invisible variation selectors for plain text, comment blocks for Markdown and source files. |
+| **Web articles** | A detached C2PA manifest signed over the text of one page element, checked against the page and its URL, with a report of how much of the page it covers. |
 | **Trust lists** | You supply PEM trust anchors (`--trust`, `--trust-tsa`, `--trust-cert`, or the web app's picker); a signature that chains to them is `verified-trusted`. The official C2PA signer and TSA lists are bundled as a pinned snapshot (`--trust-official`, on by default in the web app) and refreshed by a weekly pull request. |
-| **Shareable reports** | A machine-readable JSON report and a static permalink. |
-| **Extension** | Per-page verdict with warnings for tampered content. |
+| **Shareable reports** | A machine-readable JSON report, a signed static permalink (HMAC-SHA256), and local history — all client-side, nothing uploaded. |
+| **Extension** | WXT MV3 browser extension: per-page verdict badge for images and article manifests. |
+| **MCP server** | `verify_file` / `verify_article` / `sign_article` tools for agents, over the same `whn` binary — see [`apps/mcp`](apps/mcp). |
+| **Offline-ready** | PWA with Workbox caching for the WASM module, so repeat verifications work offline. |
 
 ## Security and limits
 
@@ -60,7 +72,8 @@ reached it. See [security](docs/security.md) for the threat model.
 ## Run
 
 ```sh
-pnpm moon run web:dev      # builds the WASM module, then serves http://localhost:5391
+pnpm install
+pnpm dev      # builds the WASM module, then serves http://localhost:5391
 ```
 
 Drop a file on the page. It is verified in your browser, in a worker, and never uploaded.
@@ -71,7 +84,8 @@ Drop a file on the page. It is verified in your browser, in a worker, and never 
 cargo run -p whence-cli -- verify fixtures/CA.jpg          # signed, signer not on a trust list
 cargo run -p whence-cli -- verify fixtures/no_manifest.jpg  # no manifest: unsigned
 cargo run -p whence-cli -- verify fixtures/signed.txt       # signed text (C2PA 2.4)
-cargo run -p whence-cli -- verify-article fixtures/article.html fixtures/article.c2pa \n  --url https://example.org/2026/budget                       # signed web article
+cargo run -p whence-cli -- verify-article fixtures/article.html fixtures/article.c2pa \
+  --url https://example.org/2026/budget                       # signed web article
 cargo run -p whence-cli -- verify-article fixtures/article-edited.html fixtures/article.c2pa   # tampered
 ```
 
@@ -111,10 +125,20 @@ See [decisions](docs/decisions.md) for the full table.
 | Official trust lists (bundled, pinned) | Done |
 | Shareable reports (JSON, link), container deploy files | Done; signed links (HMAC-SHA256), PWA with offline WASM cache, local history (Dexie); image not yet built |
 | Extension | Done (WXT MV3; badge, page-level verdict, images and article manifests) |
+| MCP server | Done (`verify_file`, `verify_article`, `sign_article`, over `whn`) |
 
 Details in [roadmap](docs/roadmap.md).
 
 ## Documentation
+
+**Guides** — for using whence:
+
+| Document | Covers |
+|---|---|
+| [Usage guide](docs/usage.md) | The web app, the `whn` CLI, and the browser extension, step by step |
+| [FAQ](docs/faq.md) | What each trust state means (and doesn't), privacy, limits |
+
+**Design docs** — for reading or contributing to the source:
 
 | Document | Covers |
 |---|---|
@@ -131,7 +155,7 @@ Details in [roadmap](docs/roadmap.md).
 ## Layout
 
 ```
-apps/       cli (whn), web, extension
+apps/       cli (whn), web (Solid 2 + WASM), ext (WXT browser extension), mcp (MCP server for agents)
 packages/   core, wasm (Rust libraries)
 fixtures/   sample signed, tampered and unsigned content
 docs/       design documents
@@ -149,12 +173,29 @@ Unless you state otherwise, contributions are dual licensed the same way.
 ## Develop
 
 ```sh
-pnpm moon run :format :lint :test web:build
+pnpm dev          # web app dev server
+pnpm build        # web app production build
+pnpm test         # all tests
+pnpm lint         # all lints
+pnpm typecheck    # web + extension
+pnpm wasm         # rebuild the Rust → WASM package
+pnpm wasm:opt     # optimise the WASM binary (wasm-opt)
+pnpm ext          # build the browser extension
+pnpm mcp          # build the MCP server (apps/mcp/dist/index.js)
+pnpm docker       # build the local Docker image
 ```
 
 | Project | Path | Tasks |
 |---|---|---|
-| `core` | `packages/core` | `lint`, `test` |
-| `wasm` | `packages/wasm` | `lint`, `compile`, `build` |
+| `core` | `packages/core` | `lint`, `test`, `fuzz` |
+| `wasm` | `packages/wasm` | `lint`, `compile`, `build`, `opt` |
 | `cli` | `apps/cli` | `lint`, `test`, `build` |
 | `web` | `apps/web` | `dev`, `lint`, `typecheck`, `test`, `build` |
+| `ext` | `apps/ext` | `dev`, `lint`, `typecheck`, `build` |
+| `mcp` | `apps/mcp` | `dev`, `lint`, `typecheck`, `test`, `build` |
+
+## Author
+
+Built by [l3lackcurtains](https://github.com/l3lackcurtains) — a verification core shared across
+a CLI, a client-side WASM web app, and a browser extension, written to stand up to fuzzing and
+real C2PA content rather than a demo of one happy path.

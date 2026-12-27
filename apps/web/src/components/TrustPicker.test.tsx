@@ -14,6 +14,7 @@ describe('<TrustPicker />', () => {
   test('turning the official lists off leaves no policy', () => {
     const onChange = vi.fn();
     const { getByRole } = render(() => <TrustPicker onChange={onChange} />);
+    flush();
     fireEvent.click(getByRole('checkbox'));
     flush();
     expect(onChange.mock.calls.at(-1)![0]).toBeNull();
@@ -22,6 +23,7 @@ describe('<TrustPicker />', () => {
   test('a file without certificates is an error and adds nothing', async () => {
     const onChange = vi.fn();
     const { getByLabelText, findByRole } = render(() => <TrustPicker onChange={onChange} />);
+    flush();
     const input = getByLabelText('Trust list PEM file') as HTMLInputElement;
     Object.defineProperty(input, 'files', { value: [new File(['hello'], 'x.pem')], configurable: true });
     fireEvent.change(input);

@@ -1,7 +1,10 @@
+import { Tabs } from '@kobalte/core/tabs';
 import { createSignal, Show } from 'solid-js';
 import { Verifier } from './bridge';
 import { ArticleForm, type ArticleInput } from './components/ArticleForm';
 import { DropZone } from './components/DropZone';
+import { ExamplesPanel } from './components/ExamplesPanel';
+import { Header, type Page } from './components/Header';
 import { TrustPicker } from './components/TrustPicker';
 import { ReportView } from './components/ReportView';
 import { HistoryPanel } from './components/HistoryPanel';
@@ -17,6 +20,7 @@ type Result = { name: string; report: VerificationReport; shared?: boolean };
 type Mode = 'file' | 'article';
 
 export function App() {
+  const [page, setPage] = createSignal<Page>('verify');
   const [mode, setMode] = createSignal<Mode>('file');
   const [result, setResult] = createSignal<Result | null>(null);
   const [error, setError] = createSignal<string | null>(null);
@@ -68,68 +72,152 @@ export function App() {
     await run(input.htmlName, () => verifier.verifyArticle(input.html, input.manifest, input.url, trust()));
   }
 
-  const tab = (value: Mode, label: string) => (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={mode() === value ? 'true' : 'false'}
-      onClick={() => {
-        setMode(value);
-        setResult(null);
-        setError(null);
-      }}
-      class={[
-        'cursor-pointer rounded-lg px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors',
-        {
-          'bg-zinc-700 text-white': mode() === value,
-          'text-zinc-500 hover:text-zinc-300': mode() !== value,
-        },
-      ]}
-    >
-      {label}
-    </button>
-  );
+  async function tryExampleFile(path: string) {
+    setPage('verify');
+    setMode('file');
+    const res = await fetch(path);
+    const blob = await res.blob();
+    await checkFile(new File([blob], path.split('/').pop()!, { type: blob.type }));
+  }
+
+  async function tryExampleArticle(htmlPath: string, manifestPath: string, url: string | null) {
+    setPage('verify');
+    setMode('article');
+    const [htmlRes, manifestRes] = await Promise.all([fetch(htmlPath), fetch(manifestPath)]);
+    await checkArticle({
+      htmlName: htmlPath.split('/').pop()!,
+      html: await htmlRes.text(),
+      manifest: await manifestRes.arrayBuffer(),
+      url,
+    });
+  }
+
+  function openHistoryEntry(entry: { name: string; report: VerificationReport }) {
+    setError(null);
+    setResult({ name: entry.name, report: entry.report });
+  }
+
+  const triggerClass =
+    'relative z-10 flex-1 cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-zinc-500 transition-colors data-[selected]:text-white hover:text-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500';
 
   return (
-    <div class="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      <main class="mx-auto max-w-xl px-4 pt-16 pb-20">
-        <header class="mb-10 text-center">
-          <h1 class="text-4xl font-bold tracking-tight">whence</h1>
-          <p class="mt-2 text-zinc-500 text-sm">
-            Check where content came from before you trust it. Everything runs in your browser — nothing is uploaded.
-          </p>
-        </header>
+    <div class="min-h-screen bg-zinc-950 text-zinc-100">
+      <Header page={page()} onNavigate={setPage} />
 
-        <TrustPicker onChange={setTrust} />
+      <Show when={page() === 'verify'}>
+        <main class="mx-auto max-w-6xl px-6 py-12">
+          <div class="max-w-2xl">
+            <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+              Know where it came from.
+            </h1>
+            <p class="mt-3 text-zinc-400">
+              whence checks a file or web article against the{' '}
+              <a
+                class="text-blue-400 underline hover:text-blue-300"
+                href="https://c2pa.org"
+                target="_blank"
+                rel="noreferrer"
+              >
+                C2PA
+              </a>{' '}
+              provenance standard — who signed it, when, and whether it changed since. Everything
+              runs locally in your browser; nothing is uploaded.{' '}
+              <button
+                type="button"
+                onClick={() => setPage('guide')}
+                class="cursor-pointer text-blue-400 underline hover:text-blue-300"
+              >
+                New here? See the guide and try an example.
+              </button>
+            </p>
+          </div>
 
-        <div role="tablist" class="mb-4 flex gap-1 bg-zinc-900 dark:bg-zinc-900 rounded-xl p-1">
-          {tab('file', 'File')}
-          {tab('article', 'Web article')}
-        </div>
+          <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_320px] lg:items-start">
+            <div class="min-w-0">
+              <div class="rounded-2xl border border-blue-500/30 bg-zinc-900/60 p-5 shadow-[0_0_0_1px_rgba(59,130,246,0.08)] sm:p-6">
+                <Tabs
+                  value={mode()}
+                  onChange={(value: string) => {
+                    setMode(value as Mode);
+                    setResult(null);
+                    setError(null);
+                  }}
+                >
+                  <Tabs.List class="relative mb-4 flex gap-1 rounded-xl bg-zinc-900 p-1">
+                    <Tabs.Trigger value="file" class={triggerClass}>
+                      File
+                    </Tabs.Trigger>
+                    <Tabs.Trigger value="article" class={triggerClass}>
+                      Web article
+                    </Tabs.Trigger>
+                    <Tabs.Indicator class="absolute inset-y-1 rounded-lg bg-zinc-700 transition-all duration-200" />
+                  </Tabs.List>
+                  <Tabs.Content value="file">
+                    <DropZone busy={busy()} onFile={(file) => void checkFile(file)} />
+                  </Tabs.Content>
+                  <Tabs.Content value="article">
+                    <ArticleForm busy={busy()} onSubmit={(input) => void checkArticle(input)} />
+                  </Tabs.Content>
+                </Tabs>
+              </div>
 
-        <Show
-          when={mode() === 'file'}
-          fallback={<ArticleForm busy={busy()} onSubmit={(input) => void checkArticle(input)} />}
-        >
-          <DropZone busy={busy()} onFile={(file) => void checkFile(file)} />
-        </Show>
+              <Show when={error()}>
+                <p class="mt-4 text-rose-400" role="alert">
+                  Could not verify: {error()}
+                </p>
+              </Show>
 
-        <Show when={error()}>
-          <p class="mt-4 text-rose-400" role="alert">
-            Could not verify: {error()}
-          </p>
-        </Show>
+              <Show when={result()}>
+                <ReportView
+                  name={result()!.name}
+                  report={result()!.report}
+                  shared={result()!.shared}
+                />
+              </Show>
 
-        <Show when={result()}>
-          <ReportView
-            name={result()!.name}
-            report={result()!.report}
-            shared={result()!.shared}
+              <HistoryPanel onSelect={openHistoryEntry} />
+            </div>
+
+            <aside class="lg:sticky lg:top-20">
+              <TrustPicker onChange={setTrust} />
+            </aside>
+          </div>
+        </main>
+      </Show>
+
+      <Show when={page() === 'guide'}>
+        <main class="mx-auto max-w-6xl px-6 py-12">
+          <ExamplesPanel
+            busy={busy()}
+            onTryFile={(path) => void tryExampleFile(path)}
+            onTryArticle={(html, manifest, url) => void tryExampleArticle(html, manifest, url)}
           />
-        </Show>
+        </main>
+      </Show>
 
-        <HistoryPanel />
-      </main>
+      <footer class="border-t border-zinc-800 py-8">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 text-xs text-zinc-600">
+          <span>whence — open source, runs entirely on-device.</span>
+          <div class="flex gap-4">
+            <a
+              class="hover:text-zinc-300"
+              href="https://github.com/l3lackcurtains/whence"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub
+            </a>
+            <a
+              class="hover:text-zinc-300"
+              href="https://github.com/l3lackcurtains/whence/issues"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Report an issue
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

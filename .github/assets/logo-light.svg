@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120">
+  <g transform="translate(2.6,-16.04) scale(1.552)" fill="none" stroke="#18181b" stroke-width="9"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 20 L27 78 L40 42 L53 78 L72 20"/>
+  </g>
+  <text x="165" y="78" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif"
+        font-size="56" font-weight="700" letter-spacing="-1.5" fill="#18181b">whence</text>
+</svg>

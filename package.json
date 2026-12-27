@@ -1,16 +1,23 @@
 {
   "name": "whence",
+  "description": "Check where content came from before you trust it — C2PA provenance verification in Rust/WASM, with a CLI, web app and browser extension.",
   "private": true,
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/l3lackcurtains/whence"
+  },
   "packageManager": "pnpm@9.12.0",
   "scripts": {
     "dev": "moon run web:dev",
     "build": "moon run web:build",
     "test": "moon run :test",
     "lint": "moon run :lint",
-    "typecheck": "moon run web:typecheck ext:typecheck",
+    "typecheck": "moon run web:typecheck ext:typecheck mcp:typecheck",
     "wasm": "moon run wasm:build",
     "wasm:opt": "moon run wasm:opt",
     "ext": "moon run ext:build",
+    "mcp": "moon run mcp:build",
     "docker": "docker build -f apps/web/Dockerfile.local -t whence-web ."
   },
   "devDependencies": {
