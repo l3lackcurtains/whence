@@ -16,7 +16,7 @@ jobs:
       - run: ./scripts/update-trust-lists.sh
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: peter-evans/create-pull-request@v7
+      - uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/trust-lists
           title: "chore: refresh bundled C2PA trust lists"
