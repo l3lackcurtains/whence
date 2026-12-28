@@ -20,4 +20,4 @@ ts = ["ts-rs"]
 
 [dev-dependencies]
 proptest.workspace = true
-sha2 = "0.10"
+sha2 = "0.11"
